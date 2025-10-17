@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Tailwind gray-50 */
+            transition: background-color 0.3s;
+        }
+        .bg-primary { background-color: #3b82f6; } /* Tailwind blue-500 */
+        
+        /* Dark Mode Styles */
+        html.dark body {
+            background-color: #1f2937; /* Tailwind gray-800 */
+        }
+        html.dark .card {
+            background-color: #374151; /* Tailwind gray-700 */
+            color: #f3f4f6;
+        }
+        html.dark .alert-info {
+            background-color: #1c4558; /* Darker teal/blue */
+            color: #d1e7dd;
+            border-color: #0e7490;
+        }
+        html.dark .text-muted {
+            color: #9ca3af !important;
+        }
+    </style>
+</head>
+<body onload="updateTimeAndNotifications()">
+
+    <!-- Navbar -->
+    <nav class="bg-primary shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a class="text-white text-2xl font-bold tracking-wide" href="#">Admin Dashboard</a>
+            
+            <!-- Profile Icon & Menu Container -->
+            <div class="relative">
+                <i class="fas fa-user-shield text-white text-3xl cursor-pointer hover:text-blue-200 transition duration-150" id="profile-icon" onclick="toggleProfileMenu()"></i>
+                
+                <!-- Profile Dropdown Menu -->
+                <div id="profile-menu" class="absolute hidden right-0 mt-3 w-52 bg-white dark:bg-gray-700 rounded-xl shadow-2xl py-2 z-20 border border-gray-100 dark:border-gray-600 transition duration-200 origin-top-right transform scale-95 opacity-0">
+                    <ul class="list-none p-0 m-0">
+                        <li class="border-b border-gray-100 dark:border-gray-600">
+                            <a href="change_password.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Change Password
+                            </a>
+                        </li>
+                        <li onclick="toggleDarkMode()" class="border-b border-gray-100 dark:border-gray-600 cursor-pointer">
+                            <span id="toggle-dark-mode-text" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Dark Theme
+                            </span>
+                        </li>
+                        <li class="border-b border-gray-100 dark:border-gray-600">
+                            <a href="contact_us.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Contact Support
+                            </a>
+                        </li>
+                        <li>
+                            <a href="logout.html" class="block px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-600 rounded-b-xl transition duration-100">
+                                Sign Out
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    
+    <!-- Notifications Panel -->
+    <div class="container mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="alert-info bg-blue-100 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-200 p-4 rounded-xl shadow-md">
+            <h4 class="text-lg font-semibold mb-2">Notifications</h4>
+            <ul id="notifications-list" class="list-disc list-inside space-y-1 text-sm">
+                <li><i class="fas fa-bell text-blue-500 mr-2"></i> 2 new Doctor Approval requests pending.</li>
+                <li><i class="fas fa-exclamation-triangle text-yellow-500 mr-2"></i> High volume of user sign-ups detected.</li>
+                <li><i class="fas fa-chart-line text-green-500 mr-2"></i> System performance report generated successfully.</li>
+            </ul>
+            <small id="currentDateTime" class="text-gray-600 dark:text-gray-400 block mt-2 font-mono text-xs"></small>
+        </div>
+    </div>
+
+
+    <!-- Dashboard Content -->
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-8 text-center">Administrative Tools</h2>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            
+            <!-- Card 1: User Management -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center transition duration-300 hover:shadow-2xl hover:scale-[1.02]">
+                <i class="fas fa-users text-5xl text-primary mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">User Management</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">Block, Unblock, or Delete Users</p>
+                <a href="admin_users.html" class="inline-block bg-primary text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-blue-600 transition duration-200 w-full">Manage Users</a>
+            </div>
+
+            <!-- Card 2: Doctor Approvals -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center transition duration-300 hover:shadow-2xl hover:scale-[1.02]">
+                <i class="fas fa-user-md text-5xl text-green-500 mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Doctor Approvals</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">Approve or Reject Doctor Requests</p>
+                <a href="admin_doctor_requests.html" class="inline-block bg-green-500 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-green-600 transition duration-200 w-full">Review Requests</a>
+            </div>
+
+            <!-- Card 3: Manage Appointments -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center transition duration-300 hover:shadow-2xl hover:scale-[1.02]">
+                <i class="fas fa-calendar-alt text-5xl text-yellow-500 mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Manage Appointments</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">View, cancel, or reschedule appointments</p>
+                <a href="admin_appointments.html" class="inline-block bg-yellow-500 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-yellow-600 transition duration-200 w-full">View Appointments</a>
+            </div>
+
+            <!-- Card 4: Reports & Data -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center transition duration-300 hover:shadow-2xl hover:scale-[1.02]">
+                <i class="fas fa-file-export text-5xl text-red-500 mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Reports & Data</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 mb-4">Export User & Doctor Data</p>
+                <a href="admin_reports.html"class="inline-block bg-red-500 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-red-600 transition duration-200 w-full">Generate Reports</a>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        const profileMenu = document.getElementById('profile-menu');
+
+        /**
+         * Toggles the visibility and animation of the profile dropdown menu.
+         */
+        function toggleProfileMenu() {
+            const isHidden = profileMenu.classList.contains('hidden');
+            
+            if (isHidden) {
+                profileMenu.classList.remove('hidden');
+                setTimeout(() => {
+                    profileMenu.classList.remove('opacity-0', 'scale-95');
+                    profileMenu.classList.add('opacity-100', 'scale-100');
+                }, 10);
+                
+            } else {
+                profileMenu.classList.remove('opacity-100', 'scale-100');
+                profileMenu.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    profileMenu.classList.add('hidden');
+                }, 200); // Wait for transition to complete
+            }
+        }
+        
+        /**
+         * Closes the profile menu when clicking outside of it.
+         */
+        document.addEventListener('click', function(event) {
+            const profileIcon = document.getElementById('profile-icon');
+            if (!profileIcon.contains(event.target) && !profileMenu.contains(event.target)) {
+                if (!profileMenu.classList.contains('hidden')) {
+                     // Animate closing
+                    profileMenu.classList.remove('opacity-100', 'scale-100');
+                    profileMenu.classList.add('opacity-0', 'scale-95');
+                    setTimeout(() => {
+                        profileMenu.classList.add('hidden');
+                    }, 200);
+                }
+            }
+        });
+
+        /**
+         * Mocks page navigation based on the data-page attribute.
+         * @param {HTMLElement} element The card's anchor element.
+         * @param {string} page The target page URL.
+         */
+        function handleCardClick(element, page) {
+            // Prevent default anchor behavior
+            event.preventDefault(); 
+            console.log(`Navigating to: ${page}`);
+            // In a real application, you would use: window.location.href = page;
+            // We use console.log as a mock action.
+            alert(`Simulating navigation to ${page}.`);
+        }
+        
+        /**
+         * Toggles dark mode on the entire document.
+         */
+        function toggleDarkMode() {
+            const htmlElement = document.documentElement;
+            const isDark = htmlElement.classList.toggle('dark');
+            const buttonText = document.getElementById('toggle-dark-mode-text');
+            
+            // Update button text
+            buttonText.textContent = isDark ? 'Light Theme' : 'Dark Theme';
+            
+            // Log for verification (replace alert with console log)
+            console.log(`Dark mode is now ${isDark ? 'on' : 'off'}`);
+        }
+        
+        /**
+         * Updates the current time and ensures the notifications are populated.
+         */
+        function updateTimeAndNotifications() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            document.getElementById('currentDateTime').textContent = now.toLocaleDateString('en-US', options);
+            
+            // This assumes the notifications were pre-populated in the HTML,
+            // but in a real app, this is where you'd fetch data.
+            console.log("Admin Dashboard loaded successfully.");
+        }
+
+        // Replace alert() with console.log for better UX
+        function alert(message) {
+            console.log("ALERT:", message);
+        }
+        
+    </script>
+</body>
+</html>

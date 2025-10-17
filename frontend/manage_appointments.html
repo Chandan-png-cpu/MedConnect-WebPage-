@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Appointments</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* Custom Toggle Switch Styles (using simple CSS for the slider track/thumb) */
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            transition: 0.4s;
+            border-radius: 30px;
+            /* Default: Open (Green) */
+            background-color: #10b981;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        /* State when input is checked (Closed: Red) */
+        input:checked + .slider {
+            background-color: #ef4444;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen">
+
+    <!-- Global Message/Toast Container -->
+    <div id="messageContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Navbar -->
+    <nav class="bg-blue-600 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <a class="text-white text-xl font-bold tracking-wider" href="dashboard_doctor.html">Doctor Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h3 class="text-3xl font-extrabold text-center text-gray-800 mb-8">Manage Appointments</h3>
+
+        <!-- Set Availability Card -->
+        <div class="bg-white p-6 shadow-xl rounded-xl border border-gray-200 mb-8">
+            <h5 class="text-2xl font-semibold text-gray-700 mb-4 border-b pb-3">Your Availability</h5>
+            
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between space-y-4 sm:space-y-0 sm:space-x-6">
+                <!-- Availability Toggle -->
+                <div class="availability-toggle flex items-center space-x-4">
+                    <span class="text-lg font-medium text-gray-700">Status Today:</span>
+                    
+                    <span id="labelOpen" class="font-bold text-green-600 transition-colors">Open</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="availabilityToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="labelClosed" class="font-bold text-gray-400 transition-colors">Closed</span>
+                </div>
+
+                <!-- Max Appointments Input -->
+                <div class="flex items-center space-x-4">
+                    <label for="maxAppointments" class="text-lg font-medium text-gray-700 whitespace-nowrap">Max Appointments:</label>
+                    <input type="number" id="maxAppointments" class="w-24 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" min="1" value="10" />
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-4 border-t">
+                <button class="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition shadow-md" onclick="saveAvailability()">
+                    Save Preferences
+                </button>
+            </div>
+        </div>
+
+        <!-- Appointment List Section -->
+        <div class="bg-white p-6 shadow-xl rounded-xl border border-gray-200">
+            <div class="flex justify-between items-center mb-6 flex-wrap space-y-3 sm:space-y-0">
+                <h5 class="text-2xl font-semibold text-gray-700">Scheduled Appointments</h5>
+                <select id="filterStatus" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-full sm:w-48" onchange="loadAppointments()">
+                    <option value="all">All Statuses</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentsTable" class="bg-white divide-y divide-gray-200">
+                        <tr><td colspan="5" class="px-6 py-4 text-center text-gray-500">Loading appointments...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Download Button -->
+        <div class="mt-6 text-right">
+            <button class="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition shadow-md" onclick="downloadAppointments()">
+                Download Appointments CSV
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- Mock Data and State ---
+        let doctorAvailability = {
+            isOpen: true, // true means open (default)
+            maxAppointments: 10,
+        };
+
+        const mockAppointments = [
+            { id: 1, patient_name: 'Alice Johnson', appointment_date: '2025-10-18', time_slot: '10:00 AM', status: 'Scheduled' },
+            { id: 2, patient_name: 'Bob Williams', appointment_date: '2025-10-18', time_slot: '11:30 AM', status: 'Pending' },
+            { id: 3, patient_name: 'Charlie Brown', appointment_date: '2025-10-17', time_slot: '09:00 AM', status: 'Completed' },
+            { id: 4, patient_name: 'Diana Prince', appointment_date: '2025-10-19', time_slot: '02:00 PM', status: 'Scheduled' },
+            { id: 5, patient_name: 'Evan Smith', appointment_date: '2025-10-16', time_slot: '03:30 PM', status: 'Cancelled' },
+        ];
+        
+        // --- Utility Functions ---
+
+        // Utility to display custom toast messages
+        function showMessage(msg, type = 'success') {
+            const container = document.getElementById('messageContainer');
+            let bgColor, icon;
+            if (type === 'success') {
+                bgColor = 'bg-green-500';
+                icon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-600';
+                icon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            } else { // info
+                bgColor = 'bg-blue-500';
+                icon = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            }
+
+            const toast = document.createElement('div');
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg mb-3 flex items-center space-x-2 transform translate-x-full transition-transform duration-300`;
+            toast.innerHTML = `${icon} <span class="font-medium">${msg}</span>`;
+            
+            container.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+                toast.style.transform = 'translateX(0)';
+            }, 10);
+
+            // Animate out and remove
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                toast.addEventListener('transitionend', () => toast.remove());
+            }, 4000);
+        }
+
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'Scheduled':
+                    return `<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">${status}</span>`;
+                case 'Pending':
+                    return `<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">${status}</span>`;
+                case 'Completed':
+                    return `<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">${status}</span>`;
+                case 'Cancelled':
+                    return `<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">${status}</span>`;
+                default:
+                    return `<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">${status}</span>`;
+            }
+        }
+
+        // --- Core Application Logic ---
+
+        function updateAvailabilityUI() {
+            const isClosed = !doctorAvailability.isOpen;
+            const toggle = document.getElementById("availabilityToggle");
+            const labelOpen = document.getElementById("labelOpen");
+            const labelClosed = document.getElementById("labelClosed");
+
+            // Toggle logic: checked=closed (following the original code's inversion)
+            toggle.checked = isClosed;
+            document.getElementById("maxAppointments").value = doctorAvailability.maxAppointments;
+
+            // Update label colors
+            if (isClosed) {
+                labelOpen.classList.remove('text-green-600');
+                labelOpen.classList.add('text-gray-400');
+                labelClosed.classList.remove('text-gray-400');
+                labelClosed.classList.add('text-red-600');
+            } else {
+                labelOpen.classList.add('text-green-600');
+                labelOpen.classList.remove('text-gray-400');
+                labelClosed.classList.add('text-gray-400');
+                labelClosed.classList.remove('text-red-600');
+            }
+        }
+
+        function saveAvailability() {
+            const isChecked = document.getElementById("availabilityToggle").checked;
+            const maxInput = document.getElementById("maxAppointments");
+            const maxAppointments = parseInt(maxInput.value, 10);
+            
+            if (isNaN(maxAppointments) || maxAppointments < 1) {
+                showMessage("Max Appointments must be a number greater than 0.", 'error');
+                maxInput.value = doctorAvailability.maxAppointments; // reset
+                return;
+            }
+
+            // Invert the original logic: checked means closed (false/not open)
+            doctorAvailability.isOpen = !isChecked;
+            doctorAvailability.maxAppointments = maxAppointments;
+
+            updateAvailabilityUI();
+            showMessage("Availability preferences updated! Status: " + (doctorAvailability.isOpen ? "Open" : "Closed") + " (MOCK)", 'success');
+        }
+
+        function loadAvailability() {
+            // Load from mock state (simulating data retrieval)
+            updateAvailabilityUI();
+        }
+
+        function loadAppointments() {
+            const filterStatus = document.getElementById("filterStatus").value;
+            const tableBody = document.getElementById("appointmentsTable");
+            tableBody.innerHTML = '';
+
+            let filteredAppointments = mockAppointments;
+
+            if (filterStatus !== 'all') {
+                filteredAppointments = mockAppointments.filter(app => app.status === filterStatus);
+            }
+
+            if (filteredAppointments.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="px-6 py-4 text-center text-gray-500 italic">No ${filterStatus !== 'all' ? filterStatus : ''} appointments found.</td></tr>`;
+                return;
+            }
+
+            filteredAppointments.forEach(appointment => {
+                const row = document.createElement("tr");
+                row.className = "hover:bg-gray-50 transition duration-150";
+
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${appointment.patient_name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${appointment.appointment_date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${appointment.time_slot}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${getStatusBadge(appointment.status)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        ${appointment.status === 'Pending' ? 
+                            `<button onclick="updateAppointmentStatus(${appointment.id}, 'Scheduled')" class="text-green-600 hover:text-green-900 mr-3">Approve</button>` : ''}
+                        ${appointment.status !== 'Cancelled' ?
+                            `<button onclick="updateAppointmentStatus(${appointment.id}, 'Cancelled')" class="text-red-600 hover:text-red-900">Cancel</button>` : ''}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function updateAppointmentStatus(id, newStatus) {
+            // Simulate updating the appointment status
+            const appointment = mockAppointments.find(app => app.id === id);
+            if (appointment) {
+                appointment.status = newStatus;
+                showMessage(`Appointment for ${appointment.patient_name} set to ${newStatus}. (MOCK)`, 'info');
+                loadAppointments(); // Re-render the table
+            }
+        }
+
+        function downloadAppointments() {
+            // Convert mockAppointments array to CSV format
+            const headers = ["ID", "Patient Name", "Date", "Time", "Status"];
+            const rows = mockAppointments.map(app => [app.id, app.patient_name, app.appointment_date, app.time_slot, app.status]);
+
+            let csvContent = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csvContent += row.map(item => `"${item}"`).join(',') + '\n';
+            });
+
+            // Create a Blob and initiate download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "appointments_report.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage("Appointment data downloaded as CSV. (MOCK)", 'success');
+        }
+
+        // --- Initialization ---
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Bind the toggle change event to update the UI instantly
+            document.getElementById("availabilityToggle").addEventListener('change', updateAvailabilityUI);
+            
+            // Initial load of availability and appointments
+            loadAvailability();
+            loadAppointments();
+        });
+    </script>
+</body>
+
+</html>

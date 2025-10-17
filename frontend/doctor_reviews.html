@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doctor Reviews</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load FontAwesome Icons for stars -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Light background */
+        }
+        .bg-primary { background-color: #3b82f6; } /* Blue 500 */
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex justify-between items-center">
+                <a class="text-white text-lg font-semibold hover:underline" href="dashboard_doctor.html">Doctor Dashboard</a>
+                <span class="text-white text-xl font-bold">Patient Feedback</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        <h3 class="text-3xl font-bold text-center text-gray-800 mb-8 mt-4">Reviews for Dr. [Doctor's Name]</h3>
+        
+        <!-- Statistics Card -->
+        <div class="bg-white p-6 shadow-xl rounded-xl mb-8 border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between flex-wrap">
+                <div class="text-2xl font-semibold text-gray-700">
+                    Overall Rating: <span id="averageRating" class="text-yellow-600">--</span>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Based on <span id="reviewCount">--</span> reviews
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews List Container -->
+        <div id="reviewsList" class="space-y-6">
+            <!-- Reviews will be rendered here by JavaScript -->
+            <p class="text-center text-gray-500" id="loadingMessage">Loading reviews...</p>
+        </div>
+    </div>
+
+    <script>
+        const mockReviews = [
+            { patient: "Anna Wilson", rating: 5, comment: "Dr. Vance was incredibly kind and informative. She patiently answered all my questions, making me feel completely at ease. Top-notch care!", date: "2025-10-15" },
+            { patient: "Robert Lee", rating: 5, comment: "Great experience overall. Professional, knowledgeable, and genuinely caring doctor. Highly recommend for specialized care.", date: "2025-10-12" },
+            { patient: "Priya Sharma", rating: 4, comment: "The doctor was excellent, but the wait time was a bit long. Once I was seen, the consultation was thorough and helpful.", date: "2025-10-09" },
+            { patient: "Michael Chen", rating: 5, comment: "I appreciate the detailed explanation of my treatment plan. The doctor showed great expertise and compassion.", date: "2025-10-01" },
+            { patient: "Jessica Brown", rating: 3, comment: "The treatment plan seems effective, but the communication could be clearer. I had to ask for clarification multiple times.", date: "2025-09-28" }
+        ];
+
+        const reviewsList = document.getElementById('reviewsList');
+        const averageRatingElement = document.getElementById('averageRating');
+        const reviewCountElement = document.getElementById('reviewCount');
+
+        // Function to create star icons based on rating
+        function renderStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    // Full star
+                    stars += `<i class="fas fa-star text-yellow-500"></i>`;
+                } else {
+                    // Empty star (or half star logic can be added here)
+                    stars += `<i class="far fa-star text-gray-300"></i>`;
+                }
+            }
+            return stars;
+        }
+
+        // Function to render all reviews
+        function renderReviews() {
+            reviewsList.innerHTML = ''; // Clear loading message
+
+            if (mockReviews.length === 0) {
+                reviewsList.innerHTML = '<p class="text-center text-gray-600 p-8">No patient reviews have been submitted yet.</p>';
+                averageRatingElement.textContent = 'N/A';
+                reviewCountElement.textContent = '0';
+                return;
+            }
+
+            let totalRating = 0;
+
+            mockReviews.forEach(review => {
+                totalRating += review.rating;
+                
+                const reviewCard = document.createElement('div');
+                reviewCard.className = "bg-white p-5 rounded-xl shadow-md hover:shadow-lg transition duration-200 border-l-4 border-blue-500";
+                
+                reviewCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-2 flex-wrap">
+                        <h5 class="text-xl font-semibold text-gray-800">${review.patient}</h5>
+                        <small class="text-gray-500 text-sm mt-1 md:mt-0">${review.date}</small>
+                    </div>
+                    <div class="mb-3">
+                        <span class="text-lg space-x-0.5">${renderStars(review.rating)}</span>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed italic border-l-2 border-gray-200 pl-4">"${review.comment}"</p>
+                `;
+                
+                reviewsList.appendChild(reviewCard);
+            });
+
+            // Calculate and display stats
+            const average = (totalRating / mockReviews.length).toFixed(1);
+            averageRatingElement.textContent = average;
+            reviewCountElement.textContent = mockReviews.length;
+        }
+
+        // Load reviews on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Simulate network delay
+            setTimeout(renderReviews, 500); 
+        });
+    </script>
+</body>
+</html>

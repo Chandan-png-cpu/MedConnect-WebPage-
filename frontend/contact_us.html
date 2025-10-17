@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Us - Health Data-Driven Specialist Allocation</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Tailwind gray-50 */
+            transition: background-color 0.3s;
+        }
+        .bg-primary { background-color: #3b82f6; } /* Tailwind blue-500 */
+        .btn-primary { background-color: #3b82f6; }
+        .btn-primary:hover { background-color: #2563eb; } /* Tailwind blue-600 */
+        
+        /* Dark Mode Styles */
+        html.dark body {
+            background-color: #1f2937; /* Tailwind gray-800 */
+        }
+        html.dark .card-container {
+            background-color: #374151; /* Tailwind gray-700 */
+            color: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="bg-primary shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a class="text-white text-xl font-bold tracking-wide" href="#">Contact Us</a>
+            <a href="dashboard_patient.html" onclick="handleNavigation('dashboard_patient.html')" class="bg-white text-gray-800 font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-gray-100 transition duration-200">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- Contact Us Section -->
+    <div class="container mx-auto my-10 px-4 max-w-4xl">
+        <div class="flex justify-center">
+            <div class="w-full">
+                <div class="card-container bg-white dark:bg-gray-700 rounded-xl shadow-2xl p-6 md:p-10 border border-gray-100 dark:border-gray-600">
+                    <h4 class="text-3xl font-extrabold text-gray-800 dark:text-gray-100 text-center mb-4">Get in Touch with Us</h4>
+                    <p class="text-center text-gray-500 dark:text-gray-400 mb-8">
+                        We are here to help you. Contact us by filling out the form below or emailing us directly at 
+                        <a href="mailto:HealthDataDriven@project.com" class="text-primary dark:text-blue-400 hover:text-blue-600 font-medium">HealthDataDriven@project.com</a>.
+                    </p>
+                    
+                    <!-- Status Message Box -->
+                    <div id="message-status" class="hidden p-3 mb-4 rounded-lg text-sm transition-all duration-300 transform scale-95 opacity-0" role="alert">
+                        <!-- Message content will be inserted here -->
+                    </div>
+
+                    <!-- Contact Form -->
+                    <form id="contactForm">
+                        <div class="mb-5">
+                            <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Your Name</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" id="name" placeholder="Enter your name" required>
+                        </div>
+
+                        <div class="mb-5">
+                            <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Your Email</label>
+                            <input type="email" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" id="email" placeholder="Enter your email" required>
+                        </div>
+
+                        <div class="mb-5">
+                            <label for="subject" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Subject</label>
+                            <input type="text" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" id="subject" placeholder="Enter subject" required>
+                        </div>
+
+                        <div class="mb-6">
+                            <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Your Message</label>
+                            <textarea class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" id="message" rows="5" placeholder="Type your message here" required></textarea>
+                        </div>
+
+                        <button type="button" class="btn-primary text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition duration-300 ease-in-out transform hover:scale-[1.01] w-full" onclick="submitContactForm()">
+                            <i class="fas fa-paper-plane mr-2"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Custom function to handle displaying status messages, replacing standard alert().
+         * @param {string} message The message to display.
+         * @param {string} type The type of message ('success' or 'error').
+         */
+        function displayStatusMessage(message, type) {
+            const statusBox = document.getElementById('message-status');
+            
+            // Define styles based on type
+            let baseClasses = 'p-3 mb-4 rounded-lg text-sm';
+            let typeClasses = '';
+
+            if (type === 'success') {
+                typeClasses = 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+            } else if (type === 'error') {
+                typeClasses = 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+            }
+            
+            statusBox.className = `${baseClasses} ${typeClasses}`;
+            statusBox.innerHTML = `<strong>${type === 'success' ? 'Success!' : 'Error!'}</strong> ${message}`;
+            
+            // Show with animation
+            statusBox.classList.remove('hidden', 'opacity-0', 'scale-95');
+            statusBox.classList.add('opacity-100', 'scale-100');
+
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusBox.classList.remove('opacity-100', 'scale-100');
+                statusBox.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    statusBox.classList.add('hidden');
+                }, 300); // Wait for fade-out transition
+            }, 5000);
+        }
+
+        /**
+         * Validates email format.
+         */
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        /**
+         * Handles form submission logic.
+         */
+        function submitContactForm() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const message = document.getElementById('message').value.trim();
+
+            if (!name || !email || !subject || !message) {
+                displayStatusMessage('Please fill in all fields.', 'error');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                displayStatusMessage('Please enter a valid email address.', 'error');
+                return;
+            }
+
+            // --- Submission Simulation ---
+            console.log(`Submitting contact form: Name: ${name}, Email: ${email}, Subject: ${subject}`);
+            
+            displayStatusMessage(`Thank you, ${name}! Your message has been sent. We will respond within 48 hours. (This is a simulation)`, 'success');
+            
+            // Clear the form
+            document.getElementById('contactForm').reset();
+        }
+
+        /**
+         * Mocks navigation to a different page.
+         * @param {string} page The target page URL.
+         */
+        function handleNavigation(page) {
+            console.log(`Simulating navigation back to: ${page}`);
+        }
+    </script>
+</body>
+</html>

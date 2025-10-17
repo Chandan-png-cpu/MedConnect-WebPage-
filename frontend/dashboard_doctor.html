@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Tailwind gray-50 */
+            transition: background-color 0.3s;
+        }
+        .bg-primary { background-color: #3b82f6; } /* Tailwind blue-500 */
+        
+        /* Dark Mode Styles */
+        html.dark body {
+            background-color: #1f2937; /* Tailwind gray-800 */
+        }
+        html.dark .card {
+            background-color: #374151; /* Tailwind gray-700 */
+            color: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="bg-primary shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a class="text-white text-2xl font-bold tracking-wide" href="#">Doctor Dashboard</a>
+            
+            <!-- Profile Icon & Menu Container -->
+            <div class="relative">
+                <i class="fas fa-user-md text-white text-3xl cursor-pointer hover:text-blue-200 transition duration-150" id="profile-icon" onclick="toggleProfileMenu()"></i>
+                
+                <!-- Profile Dropdown Menu -->
+                <div id="profile-menu" class="absolute hidden right-0 mt-3 w-52 bg-white dark:bg-gray-700 rounded-xl shadow-2xl py-2 z-20 border border-gray-100 dark:border-gray-600 transition duration-200 origin-top-right transform scale-95 opacity-0">
+                    <ul class="list-none p-0 m-0">
+                        <li class="border-b border-gray-100 dark:border-gray-600">
+                            <a href="doctor_profile.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Update Profile
+                            </a>
+                        </li>
+                        <li class="border-b border-gray-100 dark:border-gray-600">
+                            <a href="change_password.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Change Password
+                            </a>
+                        </li>
+                        <li onclick="toggleDarkMode()" class="border-b border-gray-100 dark:border-gray-600 cursor-pointer">
+                            <span id="toggle-dark-mode-text" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Dark Theme
+                            </span>
+                        </li>
+                        <li class="border-b border-gray-100 dark:border-gray-600">
+                            <a href="contact_us.html" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition duration-100">
+                                Contact Support
+                            </a>
+                        </li>
+                        <li>
+                            <a href="logout.html" class="block px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-600 rounded-b-xl transition duration-100">
+                                Sign Out
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-8 text-center">Your Practice Overview</h2>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            
+            <!-- Card 1: Appointments -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center cursor-pointer hover:shadow-2xl hover:scale-[1.02] transition duration-300" 
+                onclick="handleCardClick(this)" data-page="doctor_appointments.html">
+                <i class="fas fa-calendar-check text-5xl text-primary mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Appointments</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage patient appointments</p>
+            </div>
+
+            <!-- Card 2: Patient Reports -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center cursor-pointer hover:shadow-2xl hover:scale-[1.02] transition duration-300" 
+                onclick="handleCardClick(this)" data-page="doctor_reports.html">
+                <i class="fas fa-user-injured text-5xl text-green-500 mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Patient Reports</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Access patient records</p>
+            </div>
+
+            <!-- Card 3: Manage Appointments -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center cursor-pointer hover:shadow-2xl hover:scale-[1.02] transition duration-300" 
+                onclick="handleCardClick(this)" data-page="manage_appointments.html">
+                <i class="fas fa-star text-5xl text-yellow-500 mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Availability</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Manage your schedule and availability</p>
+            </div>
+
+            <!-- Card 4: Profile Management -->
+            <div class="card bg-white p-6 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 text-center cursor-pointer hover:shadow-2xl hover:scale-[1.02] transition duration-300" 
+                onclick="handleCardClick(this)" data-page="doctor_profile.html">
+                <i class="fas fa-user-edit text-5xl text-red-500 mb-3"></i>
+                <h5 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-100">Profile Management</h5>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Update your clinic details</p>
+            </div>
+            
+        </div>
+        <script src="js/dashboard.js"></script>
+    </div>
+
+    <script>
+        const profileMenu = document.getElementById('profile-menu');
+
+        /**
+         * Toggles the visibility and animation of the profile dropdown menu.
+         */
+        function toggleProfileMenu() {
+            const isHidden = profileMenu.classList.contains('hidden');
+            
+            if (isHidden) {
+                profileMenu.classList.remove('hidden');
+                setTimeout(() => {
+                    profileMenu.classList.remove('opacity-0', 'scale-95');
+                    profileMenu.classList.add('opacity-100', 'scale-100');
+                }, 10);
+                
+            } else {
+                profileMenu.classList.remove('opacity-100', 'scale-100');
+                profileMenu.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    profileMenu.classList.add('hidden');
+                }, 200); // Wait for transition to complete
+            }
+        }
+        
+        /**
+         * Closes the profile menu when clicking outside of it.
+         */
+        document.addEventListener('click', function(event) {
+            const profileIcon = document.getElementById('profile-icon');
+            if (!profileIcon.contains(event.target) && !profileMenu.contains(event.target)) {
+                if (!profileMenu.classList.contains('hidden')) {
+                     // Animate closing
+                    profileMenu.classList.remove('opacity-100', 'scale-100');
+                    profileMenu.classList.add('opacity-0', 'scale-95');
+                    setTimeout(() => {
+                        profileMenu.classList.add('hidden');
+                    }, 200);
+                }
+            }
+        });
+
+        /**
+         * Mocks page navigation based on the data-page attribute.
+         * @param {HTMLElement} element The card element that was clicked.
+         */
+        function handleCardClick(element) {
+            const page = element.getAttribute('data-page');
+            console.log(`Navigating to: ${page}`);
+            // In a real application, you would use: window.location.href = page;
+            // We use console.log as a mock action.
+            alert(`Simulating navigation to ${page}.`);
+        }
+        
+        /**
+         * Toggles dark mode on the entire document.
+         */
+        function toggleDarkMode() {
+            const htmlElement = document.documentElement;
+            const isDark = htmlElement.classList.toggle('dark');
+            const buttonText = document.getElementById('toggle-dark-mode-text');
+            
+            // Update button text
+            buttonText.textContent = isDark ? 'Light Theme' : 'Dark Theme';
+            
+            // Log for verification (replace alert with console log)
+            console.log(`Dark mode is now ${isDark ? 'on' : 'off'}`);
+        }
+        
+        // Replace alert() with console.log for better UX
+        function alert(message) {
+            console.log("ALERT:", message);
+        }
+    </script>
+    <!-- <script src="js/admin_doctor_requests.js"></script> -->
+</body>
+</html>

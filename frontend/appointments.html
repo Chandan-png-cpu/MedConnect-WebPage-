@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Appointments</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Tailwind gray-50 */
+        }
+        .bg-primary-app { background-color: #3b82f6; } /* Tailwind blue-500 */
+        .card-shadow { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .filter-btn-active {
+            background-color: #3b82f6 !important;
+            color: white !important;
+        }
+        .filter-btn-active:hover {
+            background-color: #2563eb !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="bg-primary-app shadow-lg sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a class="text-white text-2xl font-bold tracking-wider" href="#" onclick="handleNavigation('dashboard_patient.html')">
+                <i class="fas fa-user-md mr-2"></i> Patient Dashboard
+            </a>
+            <span id="userIdDisplay" class="text-sm font-mono text-blue-200"></span>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div class="container mx-auto my-8 px-4 max-w-7xl">
+        <h3 class="text-4xl font-extrabold text-gray-800 text-center mb-6">Your Appointments</h3>
+
+        <!-- Status Message Box -->
+        <div id="message-box" class="hidden p-4 mb-4 rounded-lg text-sm font-medium transition-all duration-300 transform scale-95 opacity-0"></div>
+
+        <!-- Filter Options -->
+        <div class="mb-6 flex flex-wrap justify-between items-center bg-white p-4 rounded-xl card-shadow">
+            <label for="filterStatus" class="text-lg font-medium text-gray-700 mr-4 mb-2 sm:mb-0">Filter Appointments:</label>
+            <div class="flex space-x-3">
+                <button id="filter-upcoming" class="filter-btn bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg hover:bg-gray-300 transition duration-150 filter-btn-active" onclick="loadAppointments('upcoming')">Upcoming</button>
+                <button id="filter-past" class="filter-btn bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg hover:bg-gray-300 transition duration-150" onclick="loadAppointments('past')">Past</button>
+                <button id="filter-all" class="filter-btn bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg hover:bg-gray-300 transition duration-150" onclick="loadAppointments('all')">All</button>
+            </div>
+        </div>
+
+        <!-- Appointments Table -->
+        <div class="bg-white p-6 rounded-xl card-shadow overflow-x-auto mb-8">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200" id="appointmentsTable">
+                    <tr><td colspan="4" class="text-center py-4 text-gray-500">Loading appointments...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Doctor Info Section -->
+        <div id="doctorInfoSection" class="bg-white p-6 rounded-xl card-shadow mb-8 hidden">
+            <h5 class="text-2xl font-bold mb-4 text-primary-app border-b pb-2">Doctor Contact Details</h5>
+            <div id="doctorDetails" class="space-y-2 text-gray-700"></div>
+            <button class="mt-4 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition" onclick="document.getElementById('doctorInfoSection').classList.add('hidden')">Close</button>
+        </div>
+
+        <!-- Reschedule Section (Custom Modal/Form) -->
+        <div id="rescheduleModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50">
+            <div class="bg-white p-8 rounded-xl shadow-2xl max-w-lg mx-4 transform transition-all scale-100 opacity-100">
+                <h5 class="text-xl font-bold mb-4 text-primary-app">Reschedule Appointment</h5>
+                <p class="mb-4 text-gray-600">Please select the new date and time for your appointment.</p>
+                
+                <div class="mb-4">
+                    <label for="rescheduleDatePicker" class="block text-sm font-medium text-gray-700 mb-1">Select New Date:</label>
+                    <input type="date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" id="rescheduleDatePicker">
+                </div>
+                 <div class="mb-6">
+                    <label for="rescheduleTimePicker" class="block text-sm font-medium text-gray-700 mb-1">Select New Time:</label>
+                    <input type="time" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition" id="rescheduleTimePicker" value="09:00">
+                </div>
+                
+                <div class="flex justify-end space-x-3">
+                    <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" onclick="cancelReschedule()">Cancel</button>
+                    <button id="confirmRescheduleBtn" class="px-4 py-2 bg-green-500 text-white font-semibold rounded-lg hover:bg-green-600 transition" onclick="confirmReschedule()">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancel Confirmation Modal -->
+        <div id="cancelModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden flex items-center justify-center z-50">
+            <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm mx-4 transform transition-all scale-100 opacity-100">
+                <h5 class="text-xl font-bold mb-4 text-red-600">Confirm Cancellation</h5>
+                <p id="cancel-modal-text" class="mb-6 text-gray-700">Are you sure you want to cancel this appointment? This action cannot be undone.</p>
+                <div class="flex justify-end space-x-3">
+                    <button class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition" onclick="closeCancelModal(false)">No, Keep it</button>
+                    <button id="confirmCancelBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition" data-doc-id="" onclick="executeCancelAppointment()">Yes, Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, updateDoc, onSnapshot, collection, query, orderBy, setLogLevel, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables provided by the Canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db;
+        let auth;
+        let userId = 'loading';
+        let allAppointments = []; // Stores all appointments from Firestore
+        let currentFilter = 'upcoming';
+
+        // Set log level for Firebase
+        setLogLevel('error');
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // --- AUTHENTICATION AND INITIALIZATION ---
+        
+        // Ensure that the Date and Time pickers only allow future dates for rescheduling
+        document.addEventListener('DOMContentLoaded', () => {
+            const datePicker = document.getElementById('rescheduleDatePicker');
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            datePicker.setAttribute('min', today);
+        });
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                document.getElementById('userIdDisplay').textContent = `User ID: ${userId}`;
+                listenForAppointments();
+            } else {
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Firebase Auth Error:", error);
+                    displayStatusMessage("Authentication failed. Cannot load appointments.", "error");
+                }
+            }
+        });
+
+        // --- FIRESTORE UTILITIES ---
+
+        function getAppointmentsCollectionRef() {
+            if (!userId || userId === 'loading') return null;
+            const path = `/artifacts/${appId}/users/${userId}/appointments`;
+            return collection(db, path);
+        }
+
+        /**
+         * Listens for real-time changes to the user's appointments.
+         * The data structure is mocked to include required doctor details for the table/view.
+         */
+        function listenForAppointments() {
+            const appointmentsCollectionRef = getAppointmentsCollectionRef();
+            if (!appointmentsCollectionRef) {
+                console.error("Collection reference not ready.");
+                return;
+            }
+
+            // Order by date descending by default
+            const q = query(appointmentsCollectionRef, orderBy("appointment_date", "desc"));
+            
+            // Initial mock data setup (If the collection is empty, these will appear initially)
+            if (allAppointments.length === 0) {
+                 // Note: In a real app, mock data generation would happen in a separate setup script, 
+                 // but here we just ensure the snapshot listener works.
+            }
+
+            onSnapshot(q, (snapshot) => {
+                allAppointments = [];
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    
+                    // Convert Firestore Timestamp to JS Date
+                    let date = null;
+                    if (data.appointment_date instanceof Timestamp) {
+                        date = data.appointment_date.toDate();
+                    } else if (data.appointment_date instanceof Date) {
+                         date = data.appointment_date;
+                    } else {
+                         // Fallback for string dates if Firestore data is inconsistent (though Timestamp is preferred)
+                         date = new Date(data.appointment_date);
+                    }
+                    
+                    allAppointments.push({
+                        id: doc.id,
+                        doctor_name: data.doctor_name || "Dr. Anonymous",
+                        appointment_date: date,
+                        status: data.status || "Scheduled",
+                        doctor_email: data.doctor_email || "contact@clinic.com",
+                        phone: data.phone || "(555) 123-4567",
+                        map_link: data.map_link || "https://maps.google.com/?q=Local+Clinic+Address",
+                    });
+                });
+                
+                // Re-apply current filter on new data
+                loadAppointments(currentFilter); 
+            }, (error) => {
+                console.error("Error listening to appointments:", error);
+                displayStatusMessage("Error fetching real-time data.", "error");
+            });
+        }
+
+
+        // --- UI RENDERING & FILTERING ---
+
+        /**
+         * Filters and displays appointments based on the selected status.
+         * @param {string} filter 'upcoming', 'past', or 'all'.
+         */
+        function loadAppointments(filter) {
+            currentFilter = filter;
+            const now = new Date();
+            let filteredData = [];
+
+            if (filter === 'all') {
+                filteredData = allAppointments;
+            } else {
+                filteredData = allAppointments.filter(app => {
+                    const isUpcoming = app.appointment_date > now;
+                    if (filter === 'upcoming') {
+                        return isUpcoming && (app.status === 'Scheduled' || app.status === 'Rescheduled');
+                    }
+                    if (filter === 'past') {
+                        return !isUpcoming || app.status === 'Completed' || app.status === 'Cancelled';
+                    }
+                    return true;
+                });
+            }
+            
+            updateAppointmentsTable(filteredData);
+            updateFilterButtons(filter);
+        }
+
+        function updateFilterButtons(activeFilter) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.id === `filter-${activeFilter}`) {
+                    btn.classList.add('filter-btn-active');
+                    btn.classList.remove('bg-gray-200', 'text-gray-700');
+                } else {
+                    btn.classList.remove('filter-btn-active');
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                }
+            });
+        }
+
+        function getStatusBadge(status) {
+            switch (status) {
+                case "Scheduled":
+                    return '<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Scheduled</span>';
+                case "Rescheduled":
+                    return '<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Rescheduled</span>';
+                case "Cancelled":
+                    return '<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Cancelled</span>';
+                case "Completed":
+                    return '<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-200 text-gray-700">Completed</span>';
+                default:
+                    return `<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">${status}</span>`;
+            }
+        }
+
+        function updateAppointmentsTable(data) {
+            const tableBody = document.getElementById("appointmentsTable");
+            tableBody.innerHTML = "";
+
+            if (!data || data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-gray-500">No appointments found for this filter.</td></tr>`;
+                return;
+            }
+
+            data.forEach(app => {
+                const appointmentDateTime = app.appointment_date.toLocaleString('en-US', { 
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
+                });
+                const isActive = app.status === 'Scheduled' || app.status === 'Rescheduled';
+                
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${app.doctor_name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${appointmentDateTime}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${getStatusBadge(app.status)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                        ${isActive ? `
+                            <button class="text-yellow-600 hover:text-yellow-900 transition mr-2" onclick="showRescheduleModal('${app.id}')" title="Reschedule">
+                                <i class="fas fa-calendar-alt"></i>
+                            </button>
+                            <button class="text-red-600 hover:text-red-900 transition mr-2" onclick="showCancelModal('${app.id}')" title="Cancel">
+                                <i class="fas fa-times-circle"></i>
+                            </button>
+                        ` : ''}
+                        <button class="text-blue-600 hover:text-blue-900 transition" onclick='viewDoctor(${JSON.stringify(app)})' title="View Details">
+                            <i class="fas fa-info-circle"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // --- ACTION HANDLERS ---
+
+        function viewDoctor(app) {
+            const doctorHtml = `
+                <p><strong>Name:</strong> ${app.doctor_name}</p>
+                <p><strong>Email:</strong> ${app.doctor_email || 'N/A'}</p>
+                <p><strong>Phone:</strong> ${app.phone || 'N/A'}</p>
+                ${app.map_link ? `<p><strong>Location:</strong> <a href="${app.map_link}" target="_blank" class="text-blue-500 hover:text-blue-700 font-semibold">View on Map <i class="fas fa-map-marker-alt"></i></a></p>` : ''}
+            `;
+            document.getElementById("doctorDetails").innerHTML = doctorHtml;
+            document.getElementById("doctorInfoSection").classList.remove("hidden");
+        }
+
+        // --- RESCHEDULE LOGIC (MODAL) ---
+
+        function showRescheduleModal(appointmentId) {
+            const btn = document.getElementById("confirmRescheduleBtn");
+            btn.dataset.appointmentId = appointmentId;
+            document.getElementById("rescheduleModal").classList.remove("hidden");
+        }
+
+        function cancelReschedule() {
+            document.getElementById("rescheduleModal").classList.add("hidden");
+        }
+
+        async function confirmReschedule() {
+            const datePicker = document.getElementById("rescheduleDatePicker");
+            const timePicker = document.getElementById("rescheduleTimePicker");
+            const newDateStr = datePicker.value;
+            const newTimeStr = timePicker.value;
+            const appointmentId = document.getElementById("confirmRescheduleBtn").dataset.appointmentId;
+
+            if (!newDateStr || !newTimeStr || !appointmentId) {
+                displayStatusMessage("Please select a valid date and time.", "error");
+                return;
+            }
+            
+            // Combine date and time into a single Date object
+            const combinedDateTime = new Date(`${newDateStr}T${newTimeStr}:00`);
+
+            if (combinedDateTime < new Date()) {
+                displayStatusMessage("Cannot reschedule to a past date/time.", "error");
+                return;
+            }
+
+            cancelReschedule(); // Close modal
+
+            const appointmentsCollectionRef = getAppointmentsCollectionRef();
+            if (!appointmentsCollectionRef) return displayStatusMessage('Authentication error.', 'error');
+            
+            try {
+                const docRef = doc(appointmentsCollectionRef, appointmentId);
+                await updateDoc(docRef, {
+                    appointment_date: combinedDateTime,
+                    status: "Rescheduled"
+                });
+                displayStatusMessage(`Appointment successfully rescheduled to ${combinedDateTime.toLocaleTimeString()}!`, "success");
+            } catch (e) {
+                console.error("Error rescheduling document: ", e);
+                displayStatusMessage("Failed to reschedule appointment.", "error");
+            }
+        }
+        
+        // --- CANCEL LOGIC (MODAL) ---
+        
+        function showCancelModal(appointmentId) {
+            document.getElementById("confirmCancelBtn").dataset.docId = appointmentId;
+            document.getElementById("cancelModal").classList.remove("hidden");
+        }
+        
+        function closeCancelModal() {
+            document.getElementById("cancelModal").classList.add("hidden");
+        }
+
+        async function executeCancelAppointment() {
+            const appointmentId = document.getElementById("confirmCancelBtn").dataset.docId;
+            closeCancelModal(); // Close modal first
+
+            const appointmentsCollectionRef = getAppointmentsCollectionRef();
+            if (!appointmentsCollectionRef) return displayStatusMessage('Authentication error.', 'error');
+
+            try {
+                const docRef = doc(appointmentsCollectionRef, appointmentId);
+                await updateDoc(docRef, {
+                    status: "Cancelled"
+                });
+                displayStatusMessage("Appointment cancelled successfully.", "success");
+            } catch (e) {
+                console.error("Error cancelling document: ", e);
+                displayStatusMessage("Failed to cancel appointment.", "error");
+            }
+        }
+
+        // --- GLOBAL UX UTILITIES (Replaces alert/confirm) ---
+
+        /**
+         * Custom function to handle displaying status messages.
+         * @param {string} message The message to display.
+         * @param {string} type The type of message ('success' or 'error').
+         */
+        function displayStatusMessage(message, type) {
+            const statusBox = document.getElementById('message-box');
+            
+            let baseClasses = 'p-4 rounded-lg font-medium transition-all duration-300 transform scale-95 opacity-0';
+            let typeClasses = '';
+
+            if (type === 'success') {
+                typeClasses = 'bg-green-100 text-green-800 border border-green-200';
+            } else if (type === 'error') {
+                typeClasses = 'bg-red-100 text-red-800 border border-red-200';
+            }
+            
+            statusBox.className = `${baseClasses} ${typeClasses}`;
+            statusBox.innerHTML = `<span><i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-times-circle'} mr-2"></i>${message}</span>`;
+            
+            statusBox.classList.remove('hidden', 'opacity-0', 'scale-95');
+            statusBox.classList.add('opacity-100', 'scale-100');
+
+            setTimeout(() => {
+                statusBox.classList.remove('opacity-100', 'scale-100');
+                statusBox.classList.add('opacity-0', 'scale-95');
+                setTimeout(() => {
+                    statusBox.classList.add('hidden');
+                }, 300); 
+            }, 5000);
+        }
+        
+        /**
+         * Mocks navigation to a different page.
+         * @param {string} page The target page URL.
+         */
+        function handleNavigation(page) {
+            console.log(`Simulating navigation to: ${page}`);
+        }
+        
+        // Expose functions globally for HTML event handlers
+        window.loadAppointments = loadAppointments;
+        window.viewDoctor = viewDoctor;
+        window.showRescheduleModal = showRescheduleModal;
+        window.cancelReschedule = cancelReschedule;
+        window.confirmReschedule = confirmReschedule;
+        window.showCancelModal = showCancelModal;
+        window.executeCancelAppointment = executeCancelAppointment;
+        window.handleNavigation = handleNavigation;
+
+        // Manually trigger initial load (will be handled by onSnapshot once auth is ready)
+        // loadAppointments('upcoming'); 
+    </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile Management</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light background */
+        }
+        .bg-primary { background-color: #3b82f6; } /* Blue 500 */
+    </style>
+</head>
+<body class="min-h-screen" onload="loadProfile()">
+    <nav class="bg-primary shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+            <a class="text-white text-lg font-semibold hover:underline" href="dashboard_doctor.html"> Doctor Dashboard</a>
+            <span class="text-white text-xl font-bold">Profile Settings</span>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-2xl">
+        <h3 class="text-3xl font-bold text-center text-gray-800 mb-8">Manage Your Profile</h3>
+        
+        <!-- Status Message Box -->
+        <div id="statusMessage" class="hidden p-4 mb-4 rounded-lg text-sm text-center font-medium transition duration-300"></div>
+
+        <div class="bg-white p-6 md:p-8 rounded-xl shadow-xl border border-gray-100">
+            <form id="profileForm" onsubmit="handleFormSubmit(event)">
+                
+                <!-- Full Name (Disabled) -->
+                <div class="mb-5">
+                    <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="fullName" class="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-100 cursor-not-allowed" disabled />
+                    <p class="mt-1 text-xs text-gray-500">Name cannot be changed here. Contact support to update.</p>
+                </div>
+
+                <!-- Specialty -->
+                <div class="mb-5">
+                    <label for="specialty" class="block text-sm font-medium text-gray-700 mb-1">Specialty</label>
+                    <select id="specialty" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm transition duration-150">
+                        <option value="Diabetologist">Diabetologist</option>
+                        <option value="Endocrinologist">Endocrinologist</option>
+                        <option value="Nutritionist">Nutritionist</option>
+                    </select>
+                </div>
+
+                <!-- Clinic Address -->
+                <div class="mb-5">
+                    <label for="clinicAddr" class="block text-sm font-medium text-gray-700 mb-1">Clinic Address</label>
+                    <input type="text" id="clinicAddr" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm" required />
+                </div>
+
+                <!-- Phone Number -->
+                <div class="mb-5">
+                    <label for="phoneNumber" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <input type="tel" id="phoneNumber" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm" />
+                </div>
+
+                <!-- Google Maps Link -->
+                <div class="mb-5">
+                    <label for="mapsLink" class="block text-sm font-medium text-gray-700 mb-1">Google Maps Link</label>
+                    <input type="url" id="mapsLink" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm" placeholder="Paste link here" />
+                </div>
+                
+                <!-- Coordinates and Get Location -->
+                <div class="mb-6 border-t pt-4">
+                    <label for="coordinates" class="block text-sm font-medium text-gray-700 mb-1">Coordinates (Latitude, Longitude)</label>
+                    <input type="text" id="coordinates" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none shadow-sm" readonly />
+                    <button type="button" class="mt-3 px-4 py-2 bg-gray-500 text-white font-semibold rounded-lg shadow hover:bg-gray-600 transition duration-150" onclick="getLocation()">
+                        Get Current Location
+                    </button>
+                    <p class="mt-1 text-xs text-gray-500">Used for patient proximity matching.</p>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="updateBtn" class="w-full px-6 py-3 bg-blue-600 text-white font-bold text-lg rounded-lg shadow-lg hover:bg-blue-700 transition duration-200 disabled:opacity-50" disabled>
+                    Update Profile
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- MOCK DATA AND UTILITIES ---
+        // let mockProfileData = {
+        //     full_name: "Dr. Eleanor Vance, MD",
+        //     specialty: "Endocrinologist",
+        //     clinic_addr: "123 Health Ave, Suite 400, MedCity, CA 90210",
+        //     phone_number: "555-123-4567",
+        //     maps_link: "https://maps.app.goo.gl/example",
+        //     coordinates: "34.0522, -118.2437"
+        // };
+        
+        const updateBtn = document.getElementById('updateBtn');
+        const statusMessageEl = document.getElementById('statusMessage');
+
+        /**
+         * Displays a status or error message in the UI.
+         * @param {string} message 
+         * @param {boolean} isError 
+         */
+        function showStatusMessage(message, isError = false) {
+            statusMessageEl.textContent = message;
+            statusMessageEl.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            
+            if (isError) {
+                statusMessageEl.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                statusMessageEl.classList.add('bg-green-100', 'text-green-700');
+            }
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                statusMessageEl.classList.add('hidden');
+            }, 5000);
+        }
+
+        // --- FETCH AND POPULATE PROFILE ---
+        function loadProfile() {
+            // Simulate API fetching delay
+            setTimeout(() => {
+                try {
+                    document.getElementById("fullName").value = mockProfileData.full_name;
+                    document.getElementById("specialty").value = mockProfileData.specialty;
+                    document.getElementById("clinicAddr").value = mockProfileData.clinic_addr;
+                    document.getElementById("phoneNumber").value = mockProfileData.phone_number;
+                    document.getElementById("mapsLink").value = mockProfileData.maps_link;
+                    document.getElementById("coordinates").value = mockProfileData.coordinates;
+                    
+                    updateBtn.disabled = false; // Enable button once loaded
+                    showStatusMessage("Profile data loaded successfully.", false);
+                } catch (e) {
+                    showStatusMessage("Failed to load profile data.", true);
+                    console.error("Loading error:", e);
+                }
+            }, 500);
+        }
+
+        // --- GEOLOCATION ---
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function (position) {
+                        let lat = position.coords.latitude;
+                        let lng = position.coords.longitude;
+                        let coords = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                        
+                        document.getElementById("coordinates").value = coords;
+                        document.getElementById("mapsLink").value = `https://www.google.com/maps?q=${lat},${lng}`;
+                        showStatusMessage("Location updated successfully.", false);
+                    }, 
+                    function (error) {
+                        let errorMessage = "Geolocation failed. Please ensure location services are enabled.";
+                        if (error.code === error.PERMISSION_DENIED) {
+                            errorMessage = "Location access denied by user. Please grant permission in browser settings.";
+                        }
+                        showStatusMessage(errorMessage, true);
+                        console.error("Geolocation Error:", error);
+                    }
+                );
+            } else {
+                showStatusMessage("Geolocation is not supported by this browser.", true);
+            }
+        }
+
+        // --- FORM SUBMISSION ---
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            updateBtn.disabled = true;
+            updateBtn.textContent = 'Saving...';
+            
+            let updatedData = {
+                specialty: document.getElementById("specialty").value,
+                clinic_addr: document.getElementById("clinicAddr").value,
+                phone_number: document.getElementById("phoneNumber").value,
+                maps_link: document.getElementById("mapsLink").value,
+                coordinates: document.getElementById("coordinates").value,
+            };
+
+            // Simulate POST request to update profile
+            setTimeout(() => {
+                // Mock success/failure logic
+                if (updatedData.clinic_addr.length > 5) {
+                    // Update the local mock data
+                    Object.assign(mockProfileData, updatedData);
+                    showStatusMessage("Profile updated successfully!", false);
+                } else {
+                    showStatusMessage("Error: Clinic Address is too short. Update failed.", true);
+                }
+                
+                updateBtn.textContent = 'Update Profile';
+                updateBtn.disabled = false;
+            }, 1000); // 1 second delay
+        }
+    </script>
+</body>
+</html>

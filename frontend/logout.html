@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Logging Out...</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light background */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-sm">
+        <div class="bg-white p-8 md:p-10 shadow-2xl rounded-xl text-center border-t-4 border-red-500 transform transition-all duration-300 hover:scale-[1.01]">
+            
+            <!-- Logout Icon -->
+            <svg class="mx-auto h-16 w-16 text-red-500 mb-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H5a3 3 0 01-3-3v-10a3 3 0 013-3h5.05L12 2h3a3 3 0 013 3v1"></path>
+            </svg>
+
+            <h3 class="text-3xl font-extrabold text-gray-800 mb-2">You're All Set!</h3>
+            
+            <p class="text-gray-600 mb-6">
+                You have been successfully **logged out**. 
+                <br>Redirecting to the login page in <span id="countdown" class="font-bold text-red-600">5</span> seconds...
+            </p>
+
+            <!-- Manual Redirection Button -->
+            <a id="loginLink" href="login.html" class="inline-block w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-150">
+                Go to Login Now
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Use a mock function to simulate the session termination (since no PHP backend exists)
+        function terminateSession() {
+            // In a real application, this is where you'd clear client-side tokens/session state
+            console.log("Session terminated successfully.");
+        }
+
+        // --- Countdown and Redirection Logic ---
+        
+        const REDIRECT_DELAY_SECONDS = 5;
+        let count = 5;
+        const countdownElement = document.getElementById("countdown");
+        const loginLink = document.getElementById("loginLink");
+        
+        // Mock Login Target
+        loginLink.href = "login.html"; // Since a real login page isn't provided, linking to #
+
+        function updateCountdown() {
+            count--;
+            countdownElement.textContent = count;
+            
+            if (count <= 0) {
+                // Stop the timer
+                window.location.href = "login.html";
+                clearInterval(timerInterval);
+                
+                // Final message update
+                countdownElement.textContent = "0";
+                
+
+                // Perform simulated redirect
+                console.log("Redirecting to login...");
+                
+                // If this were real, we'd use: window.location.href = "login.html";
+                // For the immersive environment, we'll just show a message.
+                
+                // Disable the manual link and update its text
+                loginLink.classList.add('opacity-50', 'cursor-not-allowed');
+                loginLink.textContent = "Redirecting...";
+                
+            }
+        }
+
+        // Initialize and start the logout process
+        document.addEventListener("DOMContentLoaded", function() {
+            // 1. Terminate the session (mocked)
+            terminateSession();
+            
+            // 2. Start the visual countdown
+            const timerInterval = setInterval(updateCountdown, 1000);
+            
+            // Ensure manual link also stops the timer if clicked
+            loginLink.addEventListener('click', (e) => {
+                if(count > 0) {
+                    e.preventDefault();
+                    clearInterval(timerInterval);
+                    count = 0; // Skip straight to the end
+                    updateCountdown();
+                    window.location.href = loginLink.href; // Simulate redirect
+                }
+            });
+        });
+    </script>
+</body>
+</html>
